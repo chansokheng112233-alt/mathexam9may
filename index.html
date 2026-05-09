@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធប្រឡងគណិតវិទ្យា - វិទ្យាល័យ ប៊ុនរ៉ានី ហ៊ុន សែន ចន្ទ្រា</title>
+    
+    <!-- បណ្ណាល័យសម្រាប់ទាញយករូបភាពលទ្ធផល -->
+    <script src=https://script.google.com/macros/s/AKfycbyVcge2awgqJyT4dOejPtoH1qs9bfoWyiDaTNqG5ZuwNbOpwjiJ17CMatJ2E5Tj_kBk/exec></script>
+    
+    <style>
+        /* ទាញយកពុម្ពអក្សរខ្មែរពី Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&family=Moul&display=swap');
+
+        :root {
+            --primary: #1e3a8a;
+            --gold: #fbbf24;
+            --danger: #ef4444;
+            --success: #10b981;
+            --dark: #111827;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #e5e7eb;
+            font-family: 'Kantumruy Pro', sans-serif;
+        }
+
+        /* ផ្ទាំងក្របសៀវភៅរួម */
+        .main-container {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .book-cover {
+            background: linear-gradient(135deg, #1e3a8a 0%, #111827 100%);
+            border-radius: 15px;
+            padding: 40px;
+            color: white;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            position: relative;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-left: 20px solid rgba(0,0,0,0.3);
+        }
+
+        /* រចនាប័ទ្មអក្សរ និងប៊ូតុង */
+        .school-name { font-family: 'Moul', serif; text-align: center; border-bottom: 2px solid var(--gold); padding-bottom: 10px; font-size: 18px; }
+        .subject-title { font-family: 'Moul', serif; font-size: 45px; color: var(--gold); text-align: center; margin-top: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .grade-badge { background: #be123c; padding: 5px 25px; border-radius: 50px; align-self: center; font-weight: bold; margin: 20px 0; }
+        
+        .btn {
+            background: var(--gold);
+            color: #000;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Kantumruy Pro';
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 18px;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(251,191,36,0.4); }
+        .btn-download { background: #3b82f6; color: white; margin-top: 20px; }
+
+        .hidden { display: none !important; }
+
+        /* ទម្រង់បញ្ចូលឈ្មោះ និងជ្រើសរើសថ្នាក់ */
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.2);
+            font-size: 16px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            box-sizing: border-box;
+        }
+        
+        .class-select { display: flex; gap: 10px; margin-bottom: 20px; }
+        .class-opt {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid white;
+            background: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .class-opt.active { background: white; color: var(--primary); font-weight: bold; }
+
+        /* រចនាប័ទ្មសំណួរ */
+        .question-box {
+            background: rgba(255,255,255,0.08);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .question-text { font-size: 19px; line-height: 1.6; margin-bottom: 15px; color: #fff; }
+        
+        .option-btn {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            padding: 14px;
+            border-radius: 10px;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            margin-bottom: 10px;
+            width: 100%;
+            font-family: 'Kantumruy Pro';
+            transition: 0.2s;
+        }
+        .option-btn:hover { background: rgba(255,255,255,0.2); }
+        .option-btn.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.2); font-weight: bold; }
+        .option-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.2); }
+
+        /* ផ្ទាំងលទ្ធផល */
+        .result-card { text-align: center; }
+        #capture-area {
+            padding: 30px;
+            border-radius: 15px;
+            background: #111827;
+            border: 2px solid var(--gold);
+            margin-bottom: 20px;
+        }
+        .score-circle { 
+            width: 140px; height: 140px; border: 8px solid var(--gold); border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; font-size: 40px; 
+            margin: 20px auto; font-weight: bold; background: rgba(251, 191, 36, 0.1); color: var(--gold);
+        }
+
+        .footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 13px; margin-top: 20px; }
+        .teacher-info { text-align: right; border-right: 4px solid var(--gold); padding-right: 12px; }
+        .teacher-name { font-family: 'Moul', serif; color: var(--gold); font-size: 14px; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="book-cover">
+        
+        <!-- ជំហានទី ១៖ ទំព័រដើម -->
+        <div id="step-1">
+            <div class="school-name">វិទ្យាល័យ ប៊ុនរ៉ានី ហ៊ុន សែន ចន្ទ្រា</div>
+            <div class="subject-title">គណិតវិទ្យា</div>
+            <div style="text-align: center;"><span class="grade-badge">ថ្នាក់ទី៩</span></div>
+            <p style="text-align: center; opacity: 0.8;">វិញ្ញាសាប្រឡងប្រចាំខែឧសភា</p>
+            <button class="btn" onclick="goToStep(2)">ចាប់ផ្តើមការប្រឡង</button>
+        </div>
+
+        <!-- ជំហានទី ២៖ ចុះឈ្មោះសិស្ស -->
+        <div id="step-2" class="hidden">
+            <h3 style="font-family: Moul; text-align: center; color: var(--gold);">ព័ត៌មានបេក្ខជន</h3>
+            <div style="margin-bottom: 20px;">
+                <label>បញ្ចូលឈ្មោះសិស្ស៖</label>
+                <input type="text" id="studentName" class="input-field" placeholder="សរសេរឈ្មោះនៅទីនេះ...">
+            </div>
+            <div>
+                <label>ជ្រើសរើសថ្នាក់៖</label>
+                <div class="class-select">
+                    <button class="class-opt" onclick="selectClass(this, '9A')">9A</button>
+                    <button class="class-opt" onclick="selectClass(this, '9B')">9B</button>
+                    <button class="class-opt" onclick="selectClass(this, '9C')">9C</button>
+                </div>
+            </div>
+            <button class="btn" onclick="startQuiz()" style="background: var(--success); color: white;">ចូលទៅកាន់បន្ទប់ប្រឡង</button>
+            <button class="btn" onclick="goToStep(1)" style="background: none; color: white; border: 1px solid white;">ត្រឡប់ក្រោយ</button>
+        </div>
+
+        <!-- ជំហានទី ៣៖ កន្លែងធ្វើលំហាត់ -->
+        <div id="step-3" class="hidden">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; color: var(--gold); font-weight: bold;">
+                <span id="q-counter">លំហាត់ទី 1/50</span>
+                <span id="score-counter">ពិន្ទុ៖ 0</span>
+            </div>
+            <div class="question-box">
+                <div class="question-text" id="questionText"></div>
+                <div id="optionsContainer"></div>
+            </div>
+            <button id="nextBtn" class="btn hidden" onclick="nextQuestion()" style="background: white; color: var(--primary);">លំហាត់បន្ទាប់ →</button>
+        </div>
+
+        <!-- ជំហានទី ៤៖ បង្ហាញលទ្ធផល -->
+        <div id="step-4" class="hidden result-card">
+            <h2 style="font-family: Moul; color: var(--gold);">លទ្ធផលការប្រឡង</h2>
+            
+            <div id="capture-area">
+                <div style="font-family: Moul; font-size: 16px; margin-bottom: 15px; color: #fff;">វិទ្យាល័យ ប៊ុនរ៉ានី ហ៊ុន សែន ចន្ទ្រា</div>
+                <p style="margin: 5px 0;">ឈ្មោះសិស្ស៖ <span id="resName" style="color: var(--gold); font-weight: bold;"></span></p>
+                <p style="margin: 5px 0;">ថ្នាក់ទី៖ <span id="resClass" style="color: #fff;"></span></p>
+                <div class="score-circle" id="resScore">0</div>
+                <p style="margin: 0; font-size: 18px;">ឆ្លើយត្រូវ៖ <span id="resCorrect" style="color: var(--success); font-weight: bold;"></span> / 50 លំហាត់</p>
+                <div style="font-size: 12px; margin-top: 20px; opacity: 0.7;">កាលបរិច្ឆេទ៖ <span id="resDate"></span></div>
+            </div>
+
+            <button class="btn btn-download" onclick="downloadImage()">⬇ ទាញយករូបភាពលទ្ធផល</button>
+            <button class="btn" onclick="backToHome()" style="background: none; color: white; border: 1px solid white;">ប្រឡងម្តងទៀត</button>
+        </div>
+
+        <!-- ព័ត៌មានខាងក្រោម (Footer) -->
+        <div class="footer" id="mainFooter">
+            <div>ឆ្នាំសិក្សា ២០២៤ - ២០២៥</div>
+            <div class="teacher-info">
+                <div style="font-size: 11px; opacity: 0.8;">រៀបរៀងដោយលោកគ្រូ</div>
+                <div class="teacher-name">ចាន់ សុខហេង</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentQ = 0, score = 0, correctCount = 0, selectedClassName = "";
+    let quizQuestions = [];
+
+    // បង្កើតសំណួរចំនួន ៥០
+    function generateQuestions() {
+        const questions = [
+            // ១. ប្រូបាប (១០ សំណួរ)
+            {q: "ក្នុងថង់មានឃ្លីស ៣ និងឃ្លីខ្មៅ ៥។ រកប្រូបាបចាប់បានឃ្លីស?", a: "3/8", o: ["5/8", "1/2", "3/5"]},
+            {q: "បោះគ្រាប់ឡុកឡាក់មួយគ្រាប់។ រកប្រូបាបចេញលេខគូ?", a: "1/2", o: ["1/3", "1/6", "2/3"]},
+            {q: "ក្នុងថ្នាក់មានស្រី ១២នាក់ និងប្រុស ១៨នាក់។ រកប្រូបាបជ្រើសបានសិស្សស្រី?", a: "2/5", o: ["3/5", "1/2", "12/18"]},
+            {q: "បោះកាក់មួយ។ រកប្រូបាបចេញមុខរូប (H)?", a: "0.5", o: ["1", "0.25", "0"]},
+            {q: "តើប្រូបាបនៃព្រឹត្តិការណ៍មិនអាចកើតមាន មានតម្លៃស្មើនឹងប៉ុន្មាន?", a: "0", o: ["1", "0.5", "-1"]},
+            {q: "ក្នុងប្រអប់មានសន្លឹកបៀលេខ 1 ដល់ 10។ រកប្រូបាបចាប់បានលេខបឋម?", a: "2/5", o: ["1/2", "3/10", "1/5"]},
+            {q: "ពាក្យ 'MATH' ជ្រើសយក ១ អក្សរដោយចៃដន្យ។ រកប្រូបាបបានស្រៈ?", a: "1/4", o: ["1/2", "3/4", "0"]},
+            {q: "រកប្រូបាបបោះឡុកឡាក់បានលេខធំជាង ៤?", a: "1/3", o: ["1/2", "2/3", "1/6"]},
+            {q: "ថង់មួយមានឃ្លីក្រហម ៧ និងស ៣។ បើចាប់យក ១ រួចមិនដាក់វិញ តើប្រូបាបលើកទី២ បានក្រហមបើលើកទី១ បានស?", a: "7/9", o: ["7/10", "6/9", "3/9"]},
+            {q: "បើ P(A) = 0.7 តើ P(A') ស្មើនឹងប៉ុន្មាន?", a: "0.3", o: ["0.7", "1", "0"]},
+
+            // ២. ចម្ងាយរវាងពីរចំណុច (១០ សំណួរ)
+            {q: "រកចម្ងាយរវាង A(0,0) និង B(3,4)?", a: "5", o: ["7", "25", "1"]},
+            {q: "រកចម្ងាយរវាង P(1,2) និង Q(4,6)?", a: "5", o: ["3", "4", "7"]},
+            {q: "រកចម្ងាយរវាង M(-1,-1) និង N(2,3)?", a: "5", o: ["6", "4", "25"]},
+            {q: "រកចម្ងាយរវាងចំណុច (2,5) និងអ័ក្សអាប់ស៊ីស?", a: "5", o: ["2", "0", "7"]},
+            {q: "ចម្ងាយរវាង A(0,5) និង B(0,-2) គឺ?", a: "7", o: ["3", "-7", "5"]},
+            {q: "រកចម្ងាយរវាង C(2,3) និង D(5,3)?", a: "3", o: ["6", "9", "0"]},
+            {q: "ចំណុចណាដែលនៅឆ្ងាយពីគល់អ័ក្ស O(0,0) ជាងគេ?", a: "(4,3)", o: ["(2,2)", "(0,4)", "(1,1)"]},
+            {q: "រកចម្ងាយរវាង A(1,1) និង B(4,5)?", a: "5", o: ["4", "3", "7"]},
+            {q: "បើចម្ងាយពី A(0,0) ទៅ B(x,0) ស្មើ 4 នោះ x អាចជា?", a: "4 ឬ -4", o: ["2", "0", "16"]},
+            {q: "រកចម្ងាយរវាង R(-2,0) និង S(2,0)?", a: "4", o: ["0", "2", "-4"]},
+
+            // ៣. ចំណុចកណ្តាល (១០ សំណួរ)
+            {q: "រកកូអរដោនេចំណុចកណ្តាលនៃ A(2,4) និង B(6,8)?", a: "(4,6)", o: ["(8,12)", "(2,2)", "(4,4)"]},
+            {q: "បើ M(3,4) ជាចំណុចកណ្តាលនៃ AB ដែល A(1,2) រកកូអរដោនេ B?", a: "(5,6)", o: ["(2,2)", "(4,6)", "(5,5)"]},
+            {q: "រកចំណុចកណ្តាលនៃ P(0,0) និង Q(10,-6)?", a: "(5,-3)", o: ["(5,3)", "(10,-6)", "(0,-3)"]},
+            {q: "រកចំណុចកណ្តាលនៃអង្កត់ដែលមានចុងសងខាង (-2,5) និង (2,1)?", a: "(0,3)", o: ["(0,6)", "(4,4)", "(2,3)"]},
+            {q: "បើចំណុចកណ្តាលស្ថិតនៅ (0,0) ហើយចុងម្ខាងគឺ (3,4) តើចុងម្ខាងទៀតជាអ្វី?", a: "(-3,-4)", o: ["(3,4)", "(0,0)", "(4,3)"]},
+            {q: "រកចំណុចកណ្តាលនៃ A(1,5) និង B(7,5)?", a: "(4,5)", o: ["(3,5)", "(4,0)", "(8,10)"]},
+            {q: "កូអរដោនេគល់អ័ក្ស O គឺ?", a: "(0,0)", o: ["(1,1)", "(0,1)", "(1,0)"]},
+            {q: "រកចំណុចកណ្តាលនៃ A(-5, -2) និង B(5, 2)?", a: "(0,0)", o: ["(5,2)", "(-5,-2)", "(10,4)"]},
+            {q: "បើ M(x,y) ជាចំណុចកណ្តាលនៃ A(2,3) និង B(4,7) នោះ x+y = ?", a: "8", o: ["3", "5", "10"]},
+            {q: "រកចំណុចកណ្តាលនៃអង្កត់ឈរដែលមានចុង (2,1) និង (2,9)?", a: "(2,5)", o: ["(2,10)", "(4,5)", "(2,4)"]},
+
+            // ៤. សមីការបន្ទាត់ (១០ សំណួរ)
+            {q: "រកមេគុណប្រាប់ទិសនៃបន្ទាត់ y = 3x + 5?", a: "3", o: ["5", "-3", "1"]},
+            {q: "បន្ទាត់ y = -2x + 1 កាត់អ័ក្សអរដោនេត្រង់ចំណុចណា?", a: "(0,1)", o: ["(1,0)", "(-2,0)", "(0,-2)"]},
+            {q: "តើបន្ទាត់ណាស្របនឹងបន្ទាត់ y = 2x - 3?", a: "y = 2x + 5", o: ["y = -2x", "y = 0.5x", "y = x - 3"]},
+            {q: "សមីការបន្ទាត់ដែលកាត់តាម O(0,0) និងមានមេគុណប្រាប់ទិស 4 គឺ?", a: "y = 4x", o: ["y = x+4", "y = 4", "x = 4"]},
+            {q: "រកមេគុណប្រាប់ទិសនៃបន្ទាត់ដែលកាត់តាម (1,2) និង (3,6)?", a: "2", o: ["1", "3", "4"]},
+            {q: "បន្ទាត់ x = 5 ជាបន្ទាត់ប្រភេទណា?", a: "បន្ទាត់ឈរ", o: ["បន្ទាត់ដេក", "បន្ទាត់បញ្ឆិត", "បន្ទាត់កាត់តាមគល់អ័ក្ស"]},
+            {q: "បន្ទាត់ y = 4 ជាបន្ទាត់ប្រភេទណា?", a: "បន្ទាត់ដេក", o: ["បន្ទាត់ឈរ", "បន្ទាត់បញ្ឆិត", "បន្ទាត់តាមគល់អ័ក្ស"]},
+            {q: "បើបន្ទាត់ពីរស្របគ្នា តើមេគុណប្រាប់ទិសវាដូចម្តេច?", a: "ស្មើគ្នា", o: ["ផ្ទុយគ្នា", "ផលគុណស្មើ -1"]},
+            {q: "រកតម្លៃ m ដើម្បីឱ្យបន្ទាត់ y = mx + 2 កាត់តាមចំណុច (1,5)?", a: "3", o: ["1", "2", "5"]},
+            {q: "សមីការ y = 0 ជាសមីការនៃអ័ក្សអ្វី?", a: "អ័ក្សអាប់ស៊ីស (Ox)", o: ["អ័ក្សអរដោនេ (Oy)", "បន្ទាត់បញ្ឆិត", "បន្ទាត់ឈរ"]},
+
+            // ៥. ធរណីមាត្រក្នុងរង្វង់ (១០ សំណួរ)
+            {q: "មុំផ្ចិតមានរង្វាស់ 80 ដឺក្រេ។ រកមុំចារឹកក្នុងស្ទាក់ធ្នូជាមួយគ្នា?", a: "40 ដឺក្រេ", o: ["80 ដឺក្រេ", "160 ដឺក្រេ", "90 ដឺក្រេ"]},
+            {q: "មុំចារឹកក្នុងកន្លះរង្វង់មានរង្វាស់ស្មើនឹងប៉ុន្មាន?", a: "90 ដឺក្រេ", o: ["180 ដឺក្រេ", "45 ដឺក្រេ", "60 ដឺក្រេ"]},
+            {q: "ក្នុងទ្រឹស្តីបទតាលែស បើ DE // BC តើផលធៀបណាត្រឹមត្រូវ?", a: "AD/AB = AE/AC", o: ["AD/DB = AC/AE", "AB/AC = 1", "DE/BC = AD/AC"]},
+            {q: "មុំចារឹកក្នុងពីរស្ទាក់ធ្នូដដែល តើវាមានរង្វាស់ដូចម្តេច?", a: "ស្មើគ្នា", o: ["បន្ថែមគ្នា", "ខុសគ្នា", "ផលបូកស្មើ 180"]},
+            {q: "មុំផ្ចិតមានរង្វាស់ស្មើនឹងប៉ុន្មាននៃធ្នូដែលវាស្ទាក់?", a: "ស្មើនឹងរង្វាស់ធ្នូ", o: ["កន្លះរង្វាស់ធ្នូ", "ពីរដងរង្វាស់ធ្នូ", "90 ដឺក្រេ"]},
+            {q: "បើមុំចារឹកក្នុងមានរង្វាស់ 30 ដឺក្រេ តើធ្នូដែលវាស្ទាក់មានរង្វាស់ប៉ុន្មាន?", a: "60 ដឺក្រេ", o: ["30 ដឺក្រេ", "15 ដឺក្រេ", "90 ដឺក្រេ"]},
+            {q: "ក្នុងត្រីកោណ ABC បើ DE ជាខ្សែបន្ទាត់មធ្យម នោះ DE ស្មើនឹង?", a: "1/2 BC", o: ["BC", "2 BC", "1/4 BC"]},
+            {q: "មុំដែលបង្កើតដោយបន្ទាត់ប៉ះ និងអង្កត់ធ្នូមានរង្វាស់ស្មើនឹង?", a: "កន្លះធ្នូដែលវាស្ទាក់", o: ["ស្មើធ្នូដែលវាស្ទាក់", "90 ដឺក្រេ", "180 ដឺក្រេ"]},
+            {q: "រង្វង់មួយមានរង្វាស់ធ្នូសរុបប៉ុន្មានដឺក្រេ?", a: "360 ដឺក្រេ", o: ["180 ដឺក្រេ", "90 ដឺក្រេ", "100 ដឺក្រេ"]},
+            {q: "ទ្រឹស្តីបទតាលែសប្រើសម្រាប់រកអ្វី?", a: "ផលធៀបអង្កត់ធ្នូ", o: ["ផ្ទៃក្រឡា", "មាឌ", "មុំក្នុង"]}
+        ];
+        return questions;
+    }
+
+    // គ្រប់គ្រងការប្តូរទំព័រ
+    function goToStep(s) {
+        document.querySelectorAll('[id^="step-"]').forEach(el => el.classList.add('hidden'));
+        document.getElementById('step-' + s).classList.remove('hidden');
+    }
+
+    // ជ្រើសរើសថ្នាក់
+    function selectClass(btn, n) {
+        document.querySelectorAll('.class-opt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedClassName = n;
+    }
+
+    // ចាប់ផ្តើមការប្រឡង
+    function startQuiz() {
+        const name = document.getElementById('studentName').value;
+        if(!name || !selectedClassName) {
+            alert("សូមបញ្ចូលឈ្មោះ និងជ្រើសរើសថ្នាក់ជាមុនសិន!");
+            return;
+        }
+        quizQuestions = generateQuestions().sort(() => Math.random() - 0.5);
+        currentQ = 0; score = 0; correctCount = 0;
+        document.getElementById('score-counter').innerText = "ពិន្ទុ៖ 0";
+        goToStep(3);
+        loadQuestion();
+    }
+
+    // បង្ហាញសំណួរ
+    function loadQuestion() {
+        const q = quizQuestions[currentQ];
+        document.getElementById('q-counter').innerText = `លំហាត់ទី ${currentQ + 1}/50`;
+        document.getElementById('questionText').innerText = q.q;
+        document.getElementById('nextBtn').classList.add('hidden');
+        
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+        
+        const options = [q.a, ...q.o].sort(() => Math.random() - 0.5);
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => {
+                if(document.getElementById('nextBtn').classList.contains('hidden')) {
+                    checkAnswer(btn, opt, q.a);
+                }
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    // ពិនិត្យចម្លើយ
+    function checkAnswer(btn, selected, correct) {
+        const btns = document.querySelectorAll('.option-btn');
+        if (selected === correct) {
+            btn.classList.add('correct');
+            score += 2;
+            correctCount++;
+        } else {
+            btn.classList.add('wrong');
+            btns.forEach(b => {
+                if(b.innerText === correct) b.classList.add('correct');
+            });
+        }
+        document.getElementById('score-counter').innerText = `ពិន្ទុ៖ ${score}`;
+        document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    // ទៅសំណួរបន្ទាប់
+    function nextQuestion() {
+        currentQ++;
+        if(currentQ < 50) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    // បង្ហាញលទ្ធផលចុងក្រោយ
+    function showResult() {
+        goToStep(4);
+        const name = document.getElementById('studentName').value;
+        document.getElementById('resName').innerText = name;
+        document.getElementById('resClass').innerText = selectedClassName;
+        document.getElementById('resScore').innerText = score;
+        document.getElementById('resCorrect').innerText = correctCount;
+        document.getElementById('resDate').innerText = new Date().toLocaleDateString('km-KH');
+        document.getElementById('mainFooter').classList.add('hidden');
+    }
+
+    // ត្រឡប់ទៅដើមវិញ
+    function backToHome() {
+        document.getElementById('mainFooter').classList.remove('hidden');
+        document.getElementById('studentName').value = '';
+        selectedClassName = '';
+        document.querySelectorAll('.class-opt').forEach(b => b.classList.remove('active'));
+        goToStep(1);
+    }
+
+    // ទាញយករូបភាពលទ្ធផល (Capture)
+    function downloadImage() {
+        const area = document.getElementById('capture-area');
+        const name = document.getElementById('resName').innerText;
+        
+        html2canvas(area, {
+            backgroundColor: '#111827',
+            scale: 2
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `លទ្ធផលប្រឡង_${name}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+</script>
+
+</body>
+</html>
